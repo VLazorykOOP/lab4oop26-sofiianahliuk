@@ -1,0 +1,198 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <windows.h>
+#include <clocale>
+
+using namespace std;
+
+class DomainIP {
+private:
+
+    struct Pair {
+        string domain;
+        string ip;
+    };
+
+    Pair data[100];
+
+    int size;
+
+public:
+
+    int CodeError;
+
+    DomainIP() {
+        size = 0;
+        CodeError = 0;
+    }
+
+    void add(string domain, string ip) {
+
+        if (size < 100) {
+
+            data[size].domain = domain;
+            data[size].ip = ip;
+
+            size++;
+        }
+    }
+
+    string operator[](const string& domain) {
+
+        for (int i = 0; i < size; i++) {
+
+            if (data[i].domain == domain) {
+
+                CodeError = 0;
+
+                return data[i].ip;
+            }
+        }
+
+        CodeError = 1;
+
+        return "Не знайдено";
+    }
+
+    string operator()(const string& domain) {
+        return (*this)[domain];
+    }
+
+    friend istream& operator>>(istream& in,
+        DomainIP& obj) {
+
+        int n;
+
+        cout << "Кількість записів: ";
+        in >> n;
+
+        in.ignore();
+
+        for (int i = 0; i < n; i++) {
+
+            string domain;
+            string ip;
+
+            cout << "Домен: ";
+            getline(in, domain);
+
+            cout << "IP: ";
+            getline(in, ip);
+
+            obj.add(domain, ip);
+        }
+
+        return in;
+    }
+
+    friend ostream& operator<<(ostream& out,
+        const DomainIP& obj) {
+
+        out << "\nСписок:\n";
+
+        for (int i = 0; i < obj.size; i++) {
+
+            out
+                << obj.data[i].domain
+                << " -> "
+                << obj.data[i].ip
+                << endl;
+        }
+
+        return out;
+    }
+
+    void loadFromFile(string filename) {
+
+        ifstream file(filename);
+
+        if (!file) {
+
+            cout << "Помилка відкриття файлу\n";
+
+            return;
+        }
+
+        string domain;
+        string ip;
+
+        while (
+            getline(file, domain)
+            &&
+            getline(file, ip)
+            ) {
+
+            add(domain, ip);
+        }
+
+        file.close();
+    }
+
+    void randomGenerate() {
+
+        add("google.com", "142.250.180.14");
+        add("youtube.com", "142.250.184.14");
+        add("facebook.com", "157.240.22.35");
+        add("github.com", "140.82.121.4");
+        add("openai.com", "104.18.33.45");
+    }
+};
+
+int main() {
+
+    setlocale(LC_ALL, "ukr");
+
+    SetConsoleCP(1251);
+    SetConsoleOutputCP(1251);
+
+    DomainIP domains;
+
+    int mode;
+
+    cout << "1 — Клавіатура\n";
+    cout << "2 — Файл\n";
+    cout << "3 — Випадково\n";
+
+    cout << "Вибір: ";
+
+    cin >> mode;
+
+    switch (mode) {
+
+    case 1:
+        cin >> domains;
+        break;
+
+    case 2:
+        domains.loadFromFile("data.txt");
+        break;
+
+    case 3:
+        domains.randomGenerate();
+        break;
+
+    default:
+        return 0;
+    }
+
+    cout << domains;
+
+    cin.ignore();
+
+    string search;
+
+    cout << "\nВведіть домен: ";
+
+    getline(cin, search);
+
+    cout
+        << "\nIP: "
+        << domains[search]
+        << endl;
+
+    if (domains.CodeError)
+        cout << "CodeError = 1";
+
+    return 0;
+}

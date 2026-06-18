@@ -1,0 +1,219 @@
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+// клас вектор дійсних чисел
+class VectorDouble {
+private:
+    double* data;     // вказівник на динамічний масив
+    int size;         // кількість елементів у векторі
+    int codeError;    // код помилки (0 - все ок, 1 - вихід за межі)
+
+    static int count; //створених об'єктів
+
+public:
+    // конструктор без параметрів
+    // створює вектор з 1 елемента = 0
+    VectorDouble() {
+        size = 1;
+        data = new double[1];
+        data[0] = 0;
+        codeError = 0;
+        count++;
+    }
+
+    //конструктор з розміром
+    // створює вектор заданого розміру, всі елементи = 0
+    VectorDouble(int n) {
+        size = (n > 0) ? n : 1;
+        data = new double[size];
+
+        for (int i = 0; i < size; i++)
+            data[i] = 0;
+
+        codeError = 0;
+        count++;
+    }
+
+    // конструктор(розмір + значення)
+    // створює вектор і заповнює всі елементи одним значенням
+    VectorDouble(int n, double val) {
+        size = (n > 0) ? n : 1;
+        data = new double[size];
+
+        for (int i = 0; i < size; i++)
+            data[i] = val;
+
+        codeError = 0;
+        count++;
+    }
+
+    // уопіюючий конструктор
+    // створює повну копію об'єкта (глибоке копіювання)
+    VectorDouble(const VectorDouble& v) {
+        size = v.size;
+        data = new double[size];
+
+        for (int i = 0; i < size; i++)
+            data[i] = v.data[i];
+
+        codeError = v.codeError;
+        count++;
+    }
+
+    // деструктор
+    // звільняє динамічну пам'ять
+    ~VectorDouble() {
+        delete[] data;
+        count--;
+    }
+
+    // оператор присвоєняя 
+    // копіює значення одного вектора в інший
+    VectorDouble& operator=(const VectorDouble& v) {
+        if (this == &v) return *this;
+
+        delete[] data;
+
+        size = v.size;
+        data = new double[size];
+
+        for (int i = 0; i < size; i++)
+            data[i] = v.data[i];
+
+        codeError = v.codeError;
+        return *this;
+    }
+
+    // оператор індексу
+    // доступ до елемента за індексом
+    double& operator[](int i) {
+        if (i < 0 || i >= size) {
+            codeError = 1; // помилка виходу за межі
+            return data[size - 1];
+        }
+        return data[i];
+    }
+
+    // префіксний ++ 
+    // збільшує всі елементи на 1
+    VectorDouble& operator++() {
+        for (int i = 0; i < size; i++)
+            data[i] += 1;
+        return *this;
+    }
+
+    // префіксний ++
+    // повертає старе значення, потім збільшує
+    VectorDouble operator++(int) {
+        VectorDouble temp(*this);
+        ++(*this);
+        return temp;
+    }
+
+    // префіксний--
+    // зменшує всі елементи на 1
+    VectorDouble& operator--() {
+        for (int i = 0; i < size; i++)
+            data[i] -= 1;
+        return *this;
+    }
+
+    // мінус
+    // змінює знак кожного елемента
+    VectorDouble operator-() const {
+        VectorDouble res(size);
+
+        for (int i = 0; i < size; i++)
+            res.data[i] = -data[i];
+
+        return res;
+    }
+
+    // логічне заперечення
+    // перевіряє чи вектор пустий
+    bool operator!() const {
+        return size == 0;
+    }
+
+    // додавання векторів (+=)
+    // додає відповідні елементи двох векторів
+    VectorDouble& operator+=(const VectorDouble& v) {
+        int n = min(size, v.size);
+
+        for (int i = 0; i < n; i++)
+            data[i] += v.data[i];
+
+        return *this;
+    }
+
+    // вивід в консоль
+    friend ostream& operator<<(ostream& out, const VectorDouble& v) {
+        for (int i = 0; i < v.size; i++)
+            out << v.data[i] << " ";
+        return out;
+    }
+
+    // додавання векторів (+)
+    friend VectorDouble operator+(const VectorDouble& a, const VectorDouble& b) {
+        int n = min(a.size, b.size);
+
+        VectorDouble res(n);
+
+        for (int i = 0; i < n; i++)
+            res.data[i] = a.data[i] + b.data[i];
+
+        return res;
+    }
+
+    // кількість обєктів
+    static int getCount() {
+        return count;
+    }
+
+    // виклик функціі
+    void operator()() const {
+        for (int i = 0; i < size; i++)
+            cout << data[i] << " ";
+        cout << endl;
+    }
+};
+
+// ініціалізація статичної змінної
+int VectorDouble::count = 0;
+
+// основна програма
+int main() {
+
+    cout << "START PROGRAM\n";
+
+    // створення двох векторів
+    VectorDouble v1(5, 2); // всі елементи = 2
+    VectorDouble v2(5, 3); // всі елементи = 3
+
+    cout << "v1: " << v1 << endl;
+    cout << "v2: " << v2 << endl;
+
+    // додавання векторів
+    VectorDouble v3 = v1 + v2;
+    cout << "v1 + v2: " << v3 << endl;
+
+    // додавання через +=
+    v1 += v2;
+    cout << "v1 += v2: " << v1 << endl;
+
+    // інкремент всіх елементів
+    ++v1;
+    cout << "++v1: " << v1 << endl;
+
+    // виклик як функції
+    cout << "v1(): ";
+    v1();
+
+    // кількість обєктів
+    cout << "Objects: " << VectorDouble::getCount() << endl;
+
+    cout << "END PROGRAM\n";
+
+    return 0;
+}
